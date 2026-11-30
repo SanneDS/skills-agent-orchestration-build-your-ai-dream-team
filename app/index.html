@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Project Pulse</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="dashboard">
+      <header class="dashboard-header">
+        <h1>Project Pulse</h1>
+        <p>See which of Mona's team projects are active, who owns them, how they are going and what happened most recently.</p>
+      </header>
+
+      <section class="dashboard-summary" aria-labelledby="summary-heading" hidden style="display: none">
+        <h2 id="summary-heading">Status summary</h2>
+        <ul></ul>
+      </section>
+
+      <div class="dashboard-message" aria-live="polite">Loading projects…</div>
+
+      <ul class="project-grid" hidden style="display: none"></ul>
+    </main>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var DATA_URL = "project-data.json";
+        var NOT_PROVIDED = "Not provided";
+        var FILE_PROTOCOL_MESSAGE =
+          "Open this dashboard with the Run Project Pulse Dashboard launch configuration (python3 -m http.server 5500).";
+
+        var STATUS_LABELS = {
+          "on-track": "On track",
+          "at-risk": "At risk",
+          "blocked": "Blocked",
+          "completed": "Completed"
+        };
+        var PRIORITY_LABELS = {
+          "high": "High",
+          "medium": "Medium",
+          "low": "Low"
+        };
+
+        var summarySection = document.querySelector(".dashboard-summary");
+        var summaryList = summarySection.querySelector("ul");
+        var messageElement = document.querySelector(".dashboard-message");
+        var gridElement = document.querySelector(".project-grid");
+
+        // Turn "At Risk" / " at_risk " into "at-risk" so it can map to a class modifier.
+        function normaliseValue(value) {
+          if (typeof value !== "string") {
+            return "";
+          }
+          return value.trim().toLowerCase().replace(/[\s_]+/g, "-");
+        }
+
+        // Toggle both the hidden attribute and inline display so stylesheet rules
+        // like ".project-grid { display: grid; }" cannot override hiding.
+        function setVisible(element, isVisible) {
+          element.hidden = !isVisible;
+          element.style.display = isVisible ? "" : "none";
+        }
+
+        function hasText(value) {
+          return typeof value === "string" && value.trim() !== "";
+        }
+
+        function textOrFallback(value) {
+          return hasText(value) ? value.trim() : NOT_PROVIDED;
+        }
+
+        // Returns { modifier, label } for a status or priority value.
+        // Known values get their own modifier; anything else falls back to "unknown" and keeps the raw text.
+        function describeValue(rawValue, labels) {
+          var key = normaliseValue(rawValue);
+          if (Object.prototype.hasOwnProperty.call(labels, key)) {
+            return { modifier: key, label: labels[key] };
+          }
+          return { modifier: "unknown", label: textOrFallback(rawValue) };
+        }
+
+        function isValidIsoDate(value) {
+          if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+            return false;
+          }
+          var date = new Date(value + "T00:00:00Z");
+          return !isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+        }
+
+        function formatDate(isoDate) {
+          var date = new Date(isoDate + "T00:00:00Z");
+          return date.toLocaleDateString("en", {
+            year: "numeric",
+            month: "short",
+            day: "numeric",
+            timeZone: "UTC"
+          });
+        }
+
+        function createElement(tagName, className, text) {
+          var element = document.createElement(tagName);
+          if (className) {
+            element.className = className;
+          }
+          if (text !== undefined) {
+            element.textContent = text;
+          }
+          return element;
+        }
+
+        // Badge with a visually hidden prefix (e.g. "Status:") followed by the visible label.
+        function createBadge(kind, prefix, description) {
+          var badge = createElement("span", "badge badge--" + kind + "-" + description.modifier);
+          badge.appendChild(createElement("span", "visually-hidden", prefix + ": "));
+          badge.appendChild(document.createTextNode(description.label));
+          return badge;
+        }
+
+        function createLabelledParagraph(className, labelText, valueText) {
+          var paragraph = createElement("p", className);
+          paragraph.appendChild(createElement("strong", "", labelText + ": "));
+          paragraph.appendChild(document.createTextNode(valueText));
+          return paragraph;
+        }
+
+        function createProjectCard(project, index) {
+          var projectId = hasText(project.id) ? normaliseValue(project.id) : "index-" + index;
+          var headingId = "project-" + projectId + "-name";
+
+          var status = describeValue(project.status, STATUS_LABELS);
+          var priority = describeValue(project.priority, PRIORITY_LABELS);
+
+          var listItem = document.createElement("li");
+          var article = createElement("article", "project-card");
+          article.setAttribute("aria-labelledby", headingId);
+
+          var header = createElement("header", "project-card__header");
+          var heading = createElement("h2", "project-card__name", textOrFallback(project.name));
+          heading.id = headingId;
+          header.appendChild(heading);
+          header.appendChild(createBadge("status", "Status", status));
+          article.appendChild(header);
+
+          article.appendChild(
+            createLabelledParagraph("project-card__owner", "Owner", textOrFallback(project.owner))
+          );
+          article.appendChild(
+            createElement("p", "project-card__summary", textOrFallback(project.summary))
+          );
+          article.appendChild(
+            createLabelledParagraph(
+              "project-card__activity",
+              "Recent activity",
+              textOrFallback(project.recentActivity)
+            )
+          );
+
+          var meta = createElement("div", "project-card__meta");
+          meta.appendChild(createBadge("priority", "Priority", priority));
+          if (isValidIsoDate(project.lastUpdated)) {
+            var updated = createElement("span", "", "Updated ");
+            var time = createElement("time", "", formatDate(project.lastUpdated));
+            time.setAttribute("datetime", project.lastUpdated);
+            updated.appendChild(time);
+            meta.appendChild(updated);
+          }
+          article.appendChild(meta);
+
+          listItem.appendChild(article);
+          return listItem;
+        }
+
+        function renderSummary(projects) {
+          var counts = {};
+          projects.forEach(function (project) {
+            var status = describeValue(project && project.status, STATUS_LABELS);
+            var key = status.modifier;
+            if (!counts[key]) {
+              counts[key] = { description: status, count: 0 };
+            }
+            counts[key].count += 1;
+          });
+
+          summaryList.textContent = "";
+          var orderedKeys = Object.keys(STATUS_LABELS).concat(["unknown"]);
+          orderedKeys.forEach(function (key) {
+            if (!counts[key]) {
+              return;
+            }
+            var entry = counts[key];
+            var description = key === "unknown"
+              ? { modifier: "unknown", label: "Unknown" }
+              : entry.description;
+            var item = document.createElement("li");
+            item.appendChild(createBadge("status", "Status", description));
+            item.appendChild(
+              document.createTextNode(" " + entry.count + (entry.count === 1 ? " project" : " projects"))
+            );
+            summaryList.appendChild(item);
+          });
+          setVisible(summarySection, true);
+        }
+
+        function showMessage(text, isError) {
+          messageElement.textContent = text;
+          messageElement.classList.toggle("dashboard-message--error", Boolean(isError));
+        }
+
+        // Clearing the text lets ".dashboard-message:empty" collapse the region
+        // while keeping the aria-live element in the page for later announcements.
+        function clearMessage() {
+          messageElement.textContent = "";
+          messageElement.classList.remove("dashboard-message--error");
+        }
+
+        function renderProjects(projects) {
+          gridElement.textContent = "";
+
+          if (projects.length === 0) {
+            setVisible(gridElement, false);
+            setVisible(summarySection, false);
+            showMessage("No projects yet. Add one to project-data.json to see it here.", false);
+            return;
+          }
+
+          projects.forEach(function (project, index) {
+            var safeProject = project && typeof project === "object" ? project : {};
+            gridElement.appendChild(createProjectCard(safeProject, index));
+          });
+
+          renderSummary(projects);
+          setVisible(gridElement, true);
+          clearMessage();
+        }
+
+        function showLoadError(error) {
+          console.error("Project Pulse could not load " + DATA_URL + ":", error);
+          setVisible(gridElement, false);
+          setVisible(summarySection, false);
+          if (location.protocol === "file:") {
+            showMessage(FILE_PROTOCOL_MESSAGE, true);
+            return;
+          }
+          showMessage(
+            "Project data could not be loaded (" + error.message + "). Check that project-data.json exists and is valid JSON, then reload the page.",
+            true
+          );
+        }
+
+        fetch(DATA_URL)
+          .then(function (response) {
+            if (!response.ok) {
+              throw new Error("HTTP " + response.status + " " + response.statusText);
+            }
+            return response.json();
+          })
+          .then(function (data) {
+            if (!data || !Array.isArray(data.projects)) {
+              throw new Error('expected a top-level "projects" array');
+            }
+            renderProjects(data.projects);
+          })
+          .catch(showLoadError);
+      })();
+    </script>
+  </body>
+</html>

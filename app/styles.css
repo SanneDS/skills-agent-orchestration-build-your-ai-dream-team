@@ -1,0 +1,600 @@
+/* ==========================================================================
+   Project Pulse — dashboard stylesheet
+   Owner: Designer. Class names follow the CSS class contract in
+   docs/project-pulse-plan.md exactly. No external fonts, assets or frameworks.
+   Contrast ratios noted beside colour pairs are approximate WCAG values.
+   ========================================================================== */
+
+/* ---------- Design tokens ---------- */
+:root {
+  /* Surfaces & text */
+  --pp-bg: #f1f4f9;
+  --pp-surface: #ffffff;
+  --pp-border: #d8dee9;
+  --pp-text: #1f2937;          /* on #fff ≈ 14.7:1, on --pp-bg ≈ 13.4:1 */
+  --pp-text-muted: #4b5563;    /* on #fff ≈ 7.6:1,  on --pp-bg ≈ 6.9:1 */
+  --pp-heading: #111827;
+
+  /* Header band */
+  --pp-header-from: #1e293b;
+  --pp-header-to: #312e81;
+  --pp-header-text: #ffffff;   /* on both stops > 10:1 */
+  --pp-header-muted: #e0e7ff;  /* on both stops > 9:1 */
+
+  /* Focus */
+  --pp-focus: #2563eb;         /* ≥ 3:1 non-text contrast on white and --pp-bg */
+
+  /* Status badges (text on background) */
+  --pp-on-track-fg: #14532d;   --pp-on-track-bg: #dcfce7;   --pp-on-track-accent: #16a34a;  /* ≈ 9.0:1 */
+  --pp-at-risk-fg: #713f12;    --pp-at-risk-bg: #fef3c7;    --pp-at-risk-accent: #d97706;   /* ≈ 8.3:1 */
+  --pp-blocked-fg: #7f1d1d;    --pp-blocked-bg: #fee2e2;    --pp-blocked-accent: #dc2626;   /* ≈ 9.1:1 */
+  --pp-completed-fg: #1e3a8a;  --pp-completed-bg: #dbeafe;  --pp-completed-accent: #2563eb; /* ≈ 9.0:1 */
+  --pp-unknown-fg: #374151;    --pp-unknown-bg: #f3f4f6;    --pp-unknown-accent: #6b7280;   /* ≈ 9.4:1 */
+
+  /* Priority badges (text on background) */
+  --pp-high-fg: #9a3412;       --pp-high-bg: #fff7ed;       /* ≈ 6.9:1 */
+  --pp-medium-fg: #854d0e;     --pp-medium-bg: #fefce8;     /* ≈ 6.6:1 */
+  --pp-low-fg: #334155;        --pp-low-bg: #f8fafc;        /* ≈ 9.9:1 */
+  --pp-pri-unknown-fg: #4b5563; --pp-pri-unknown-bg: #ffffff; /* ≈ 7.6:1 */
+
+  /* Error message */
+  --pp-error-fg: #7f1d1d;
+  --pp-error-bg: #fef2f2;
+  --pp-error-border: #dc2626;
+
+  /* Shape & depth */
+  --pp-radius-lg: 16px;
+  --pp-radius-md: 12px;
+  --pp-radius-pill: 999px;
+  --pp-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.1);
+  --pp-shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.08), 0 10px 20px -6px rgba(15, 23, 42, 0.14);
+  --pp-shadow-lg: 0 10px 15px -3px rgba(15, 23, 42, 0.12), 0 20px 32px -8px rgba(15, 23, 42, 0.18);
+
+  /* Spacing */
+  --pp-space-1: 0.25rem;
+  --pp-space-2: 0.5rem;
+  --pp-space-3: 0.75rem;
+  --pp-space-4: 1rem;
+  --pp-space-5: 1.5rem;
+  --pp-space-6: 2rem;
+  --pp-space-7: 3rem;
+
+  --pp-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--pp-bg);
+  color: var(--pp-text);
+  font-family: var(--pp-font);
+  font-size: 1rem;           /* respects user browser setting (usually 16px) */
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+/* Elements with the hidden attribute must stay hidden even when a class
+   sets display (e.g. .project-grid uses display: grid). */
+[hidden] {
+  display: none !important;
+}
+
+/* Visible keyboard focus everywhere */
+:focus-visible {
+  outline: 3px solid var(--pp-focus);
+  outline-offset: 3px;
+}
+
+/* ---------- Dashboard shell ---------- */
+.dashboard {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: var(--pp-space-5) var(--pp-space-4) var(--pp-space-7);
+  display: flex;
+  flex-direction: column;
+  gap: var(--pp-space-5);
+}
+
+/* Header band */
+.dashboard-header {
+  position: relative;
+  overflow: hidden;
+  padding: var(--pp-space-6) var(--pp-space-5);
+  border-radius: var(--pp-radius-lg);
+  background: linear-gradient(135deg, var(--pp-header-from) 0%, var(--pp-header-to) 100%);
+  color: var(--pp-header-text);
+  box-shadow: var(--pp-shadow-md);
+}
+
+/* Decorative "pulse" glow — purely visual, no content */
+.dashboard-header::after {
+  content: "";
+  position: absolute;
+  right: -60px;
+  top: -60px;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(129, 140, 248, 0.45) 0%, rgba(129, 140, 248, 0) 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Keep header text above the decorative glow */
+.dashboard-header > * {
+  position: relative;
+  z-index: 1;
+}
+
+.dashboard-header h1 {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--pp-space-3);
+  font-size: clamp(1.75rem, 1.2rem + 2.4vw, 2.5rem);
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--pp-header-text);
+}
+
+/* Small "live" dot before the title */
+.dashboard-header h1::before {
+  content: "";
+  flex: none;
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 0 0.18em rgba(74, 222, 128, 0.3);
+}
+
+.dashboard-header p {
+  position: relative;
+  margin-top: var(--pp-space-3);
+  max-width: 65ch;
+  font-size: 1.0625rem;
+  color: var(--pp-header-muted);
+}
+
+/* ---------- Status summary strip ---------- */
+.dashboard-summary {
+  padding: var(--pp-space-4);
+  background: var(--pp-surface);
+  border: 1px solid var(--pp-border);
+  border-radius: var(--pp-radius-md);
+  box-shadow: var(--pp-shadow-sm);
+}
+
+.dashboard-summary h2 {
+  margin-bottom: var(--pp-space-3);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--pp-text-muted);
+}
+
+.dashboard-summary ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pp-space-3);
+}
+
+.dashboard-summary li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pp-space-2);
+  padding: var(--pp-space-1) var(--pp-space-3) var(--pp-space-1) var(--pp-space-1);
+  border: 1px solid var(--pp-border);
+  border-radius: var(--pp-radius-pill);
+  background: var(--pp-bg);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--pp-heading);
+}
+
+/* ---------- Loading / empty / error messages ---------- */
+.dashboard-message {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--pp-space-3);
+  padding: var(--pp-space-4) var(--pp-space-5);
+  background: var(--pp-surface);
+  border: 1px solid var(--pp-border);
+  border-left: 6px solid var(--pp-focus);
+  border-radius: var(--pp-radius-md);
+  box-shadow: var(--pp-shadow-sm);
+  color: var(--pp-text);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+/* Collapse the live region when it has nothing to say (it stays in the DOM
+   so aria-live keeps working). */
+.dashboard-message:empty {
+  display: none;
+}
+
+.dashboard-message::before {
+  content: "";
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-top: 0.45em;
+  border-radius: 50%;
+  background: var(--pp-focus);
+}
+
+.dashboard-message--error {
+  background: var(--pp-error-bg);
+  border-color: #fecaca;
+  border-left-color: var(--pp-error-border);
+  color: var(--pp-error-fg);           /* on #fef2f2 ≈ 9.6:1 */
+}
+
+/* Error gets a square marker (shape differs from the round info dot),
+   so the state is not signalled by colour alone — the text says it too. */
+.dashboard-message--error::before {
+  border-radius: 2px;
+  transform: rotate(45deg);
+  background: var(--pp-error-border);
+}
+
+/* ---------- Project grid ---------- */
+.project-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: var(--pp-space-5);
+}
+
+.project-grid > li {
+  display: flex;          /* lets each card stretch to full row height */
+  min-width: 0;
+}
+
+/* ---------- Project card ---------- */
+.project-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--pp-space-3);
+  width: 100%;
+  min-width: 0;
+  padding: var(--pp-space-5);
+  padding-top: calc(var(--pp-space-5) + 4px);
+  background: var(--pp-surface);
+  border: 1px solid var(--pp-border);
+  border-radius: var(--pp-radius-lg);
+  box-shadow: var(--pp-shadow-md);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+/* Status accent stripe along the top of the card (decorative; the badge
+   text carries the meaning). Uses :has() as progressive enhancement —
+   browsers without it show the neutral stripe. */
+.project-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: var(--pp-unknown-accent);
+}
+.project-card:has(.badge--status-on-track)::before  { background: var(--pp-on-track-accent); }
+.project-card:has(.badge--status-at-risk)::before   { background: var(--pp-at-risk-accent); }
+.project-card:has(.badge--status-blocked)::before   { background: var(--pp-blocked-accent); }
+.project-card:has(.badge--status-completed)::before { background: var(--pp-completed-accent); }
+
+/* Keyboard users see which card contains the focused element */
+.project-card:focus-within {
+  outline: 3px solid var(--pp-focus);
+  outline-offset: 2px;
+}
+
+/* Hover lift — motion only when the user hasn't asked to reduce it */
+@media (prefers-reduced-motion: no-preference) {
+  .project-card {
+    transition: transform 180ms ease, box-shadow 180ms ease;
+  }
+  .project-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--pp-shadow-lg);
+  }
+}
+
+/* Reduced motion: shadow change only, no movement */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .project-card:hover {
+    box-shadow: var(--pp-shadow-lg);
+  }
+}
+
+.project-card__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--pp-space-2) var(--pp-space-3);
+}
+
+/* Most prominent text on the card */
+.project-card__name {
+  flex: 1 1 12rem;
+  min-width: 0;
+  font-size: 1.25rem;
+  line-height: 1.3;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  color: var(--pp-heading);
+}
+
+.project-card__owner {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--pp-text-muted);
+}
+
+/* Inline "Owner:" / "Recent activity:" labels emitted by the markup */
+.project-card__owner strong,
+.project-card__activity strong {
+  font-weight: 700;
+  color: var(--pp-heading);
+}
+
+.project-card__summary {
+  color: var(--pp-text);
+  max-width: 65ch;
+}
+
+.project-card__activity {
+  padding: var(--pp-space-3) var(--pp-space-4);
+  background: var(--pp-bg);
+  border-left: 3px solid var(--pp-border);
+  border-radius: 0 8px 8px 0;
+  font-size: 0.9375rem;
+  color: var(--pp-text);              /* on --pp-bg ≈ 13.4:1 */
+}
+
+/* Meta row sits at the bottom of the card so rows line up across the grid */
+.project-card__meta {
+  margin-top: auto;
+  padding-top: var(--pp-space-3);
+  border-top: 1px solid var(--pp-border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pp-space-2) var(--pp-space-3);
+  font-size: 0.875rem;
+  color: var(--pp-text-muted);
+}
+
+.project-card__meta time,
+.project-card time {
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--pp-text-muted);
+  white-space: nowrap;
+}
+
+/* ---------- Badges ---------- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  max-width: 100%;
+  padding: 0.25em 0.7em;
+  border: 1px solid transparent;   /* becomes visible in forced-colors mode */
+  border-radius: var(--pp-radius-pill);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  vertical-align: middle;
+}
+
+/* Status badges: pill shape with a leading dot */
+[class*="badge--status-"]::before {
+  content: "";
+  flex: none;
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.badge--status-on-track {
+  color: var(--pp-on-track-fg);
+  background: var(--pp-on-track-bg);
+  border-color: #bbf7d0;
+}
+
+.badge--status-at-risk {
+  color: var(--pp-at-risk-fg);
+  background: var(--pp-at-risk-bg);
+  border-color: #fde68a;
+}
+
+.badge--status-blocked {
+  color: var(--pp-blocked-fg);
+  background: var(--pp-blocked-bg);
+  border-color: #fecaca;
+}
+/* Blocked gets a square marker so it differs by shape, not just hue */
+.badge--status-blocked::before {
+  border-radius: 1px;
+}
+
+.badge--status-completed {
+  color: var(--pp-completed-fg);
+  background: var(--pp-completed-bg);
+  border-color: #bfdbfe;
+}
+
+.badge--status-unknown {
+  color: var(--pp-unknown-fg);
+  background: var(--pp-unknown-bg);
+  border-color: #d1d5db;
+  border-style: dashed;
+}
+.badge--status-unknown::before {
+  background: transparent;
+  border: 1.5px solid currentColor;
+}
+
+/* Priority badges: squarer, outlined shape so they never read as status */
+[class*="badge--priority-"] {
+  border-radius: 6px;
+  border-width: 1.5px;
+}
+
+.badge--priority-high {
+  color: var(--pp-high-fg);
+  background: var(--pp-high-bg);
+  border-color: #ea580c;
+}
+
+.badge--priority-medium {
+  color: var(--pp-medium-fg);
+  background: var(--pp-medium-bg);
+  border-color: #ca8a04;
+}
+
+.badge--priority-low {
+  color: var(--pp-low-fg);
+  background: var(--pp-low-bg);
+  border-color: #94a3b8;
+}
+
+.badge--priority-unknown {
+  color: var(--pp-pri-unknown-fg);
+  background: var(--pp-pri-unknown-bg);
+  border-color: #9ca3af;
+  border-style: dashed;
+}
+
+/* ---------- Utilities ---------- */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* ---------- Responsive ---------- */
+
+/* Small phones (~320–479px): tighter gutters, single column */
+@media (max-width: 479px) {
+  .dashboard {
+    padding: var(--pp-space-3) var(--pp-space-3) var(--pp-space-6);
+    gap: var(--pp-space-4);
+  }
+  .dashboard-header {
+    padding: var(--pp-space-5) var(--pp-space-4);
+    border-radius: var(--pp-radius-md);
+  }
+  .project-grid {
+    gap: var(--pp-space-4);
+  }
+  .project-card {
+    padding: var(--pp-space-4);
+    padding-top: calc(var(--pp-space-4) + 4px);
+    border-radius: var(--pp-radius-md);
+  }
+  .project-card__name {
+    font-size: 1.125rem;
+  }
+  .dashboard-message {
+    padding: var(--pp-space-3) var(--pp-space-4);
+  }
+}
+
+/* Tablet and up: roomier gutters */
+@media (min-width: 768px) {
+  .dashboard {
+    padding: var(--pp-space-6) var(--pp-space-5) var(--pp-space-7);
+  }
+  .dashboard-header {
+    padding: var(--pp-space-7) var(--pp-space-6);
+  }
+}
+
+/* ---------- Windows High Contrast / forced colours ---------- */
+@media (forced-colors: active) {
+  .badge,
+  .project-card,
+  .dashboard-message {
+    border: 1px solid CanvasText;
+  }
+  [class*="badge--status-"]::before {
+    background: CanvasText;
+  }
+  .project-card:focus-within,
+  :focus-visible {
+    outline-color: Highlight;
+  }
+}
+
+/* ---------- Print ---------- */
+@media print {
+  body {
+    background: #fff;
+  }
+  .dashboard-header {
+    background: none;
+    color: #000;
+    box-shadow: none;
+    border: 1px solid #000;
+  }
+  .dashboard-header h1,
+  .dashboard-header p {
+    color: #000;
+  }
+  .project-card {
+    box-shadow: none;
+    break-inside: avoid;
+  }
+}

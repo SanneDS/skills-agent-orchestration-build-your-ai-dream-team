@@ -1,0 +1,64 @@
+{
+  "projects": [
+    {
+      "id": "docs-refresh",
+      "name": "Docs Refresh",
+      "owner": "@mona",
+      "status": "on-track",
+      "recentActivity": "Merged the new getting-started guide and fixed twelve broken links.",
+      "priority": "high",
+      "summary": "Rewriting the contributor docs so new teammates can ship their first change in under an hour.",
+      "lastUpdated": "2026-11-27"
+    },
+    {
+      "id": "ci-speedup",
+      "name": "CI Speedup",
+      "owner": "@hubot",
+      "status": "at-risk",
+      "recentActivity": "Test caching cut build time by 30%, but flaky integration tests are blocking the rollout.",
+      "priority": "high",
+      "summary": "Making pull request checks faster and more reliable so reviews are not stuck waiting on builds.",
+      "lastUpdated": "2026-11-26"
+    },
+    {
+      "id": "accessibility-audit",
+      "name": "Accessibility Audit",
+      "owner": "@octocat",
+      "status": "blocked",
+      "recentActivity": "Waiting on design sign-off for the new colour palette before fixing contrast issues.",
+      "priority": "medium",
+      "summary": "Reviewing every page against WCAG 2.2 AA and tracking fixes for keyboard and screen reader users.",
+      "lastUpdated": "2026-11-20"
+    },
+    {
+      "id": "release-notes-bot",
+      "name": "Release Notes Bot",
+      "owner": "@mona",
+      "status": "completed",
+      "recentActivity": "Shipped v1.0 and the bot now drafts release notes for every tagged release.",
+      "priority": "low",
+      "summary": "A small automation that turns merged pull request titles into readable release notes.",
+      "lastUpdated": "2026-11-18"
+    },
+    {
+      "id": "onboarding-checklist",
+      "name": "Onboarding Checklist",
+      "owner": "@codercat",
+      "status": "on-track",
+      "recentActivity": "Added a first-week checklist template and collected feedback from two new contributors.",
+      "priority": "medium",
+      "summary": "A friendly checklist that walks new contributors through tools, access and their first issue.",
+      "lastUpdated": "2026-11-28"
+    },
+    {
+      "id": "dependency-cleanup",
+      "name": "Dependency Cleanup",
+      "owner": "@dependabot-team",
+      "status": "at-risk",
+      "recentActivity": "Three major version upgrades need manual migration work before the end of the month.",
+      "priority": "low",
+      "summary": "Removing unused packages and upgrading outdated ones to reduce security alerts and install time.",
+      "lastUpdated": "2026-11-25"
+    }
+  ]
+}
